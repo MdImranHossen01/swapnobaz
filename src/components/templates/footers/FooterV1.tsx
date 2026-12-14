@@ -12,7 +12,7 @@ import {
   Download
 } from 'lucide-react';
 import { Logo } from '@/components/ui/logo';
-import DeveloperLogo from '@/components/ui/developerlogo';
+
 import { useSettings } from '@/components/SettingsProvider';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -247,7 +247,7 @@ export default function FooterV1() {
           </div>
 
           <div className="flex items-center gap-6">
-            <DeveloperLogo />
+            
           </div>
         </div>
       </div>

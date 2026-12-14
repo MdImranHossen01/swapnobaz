@@ -1,10 +1,10 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import Link from 'next/link';
 import { Instagram, Facebook, Twitter } from '@/components/ui/social-icons';
 import { Star, Mail, MapPin, Phone } from 'lucide-react';
-import DeveloperLogo from '@/components/ui/developerlogo';
+
 import { useSettings } from '@/components/SettingsProvider';
 import { formatBrandText } from '@/components/ui/logo';
 import * as SocialIcons from '@/components/ui/social-icons';
@@ -118,7 +118,7 @@ export default function FooterV4() {
                   <Link href="#" className="hover:text-primary transition-colors">Legal</Link>
                   <Link href="#" className="hover:text-primary transition-colors">Atelier Map</Link>
                </div>
-               <DeveloperLogo className="opacity-50 grayscale hover:grayscale-0 hover:opacity-100" />
+               
             </div>
          </div>
       </footer>
