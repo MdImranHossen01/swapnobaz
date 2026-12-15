@@ -132,7 +132,7 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
     price: '৳6,500',
     cycle: '/ year',
     usageCreditNote:
-      'Includes $4.00 USD/month cloud usage credit ($48/year). Traffic above $4/month is billed transparently at actual on-demand cloud rates with 0% markup.',
+      'Includes $4.00 USD/month cloud usage credit ($48/year). Traffic above $4/month is billed transparently at actual on-demand cloud rates with 0% markup. Note: Future renewal cost may vary depending on USD exchange rate fluctuations.',
     capacityMetrics: [
       { id: 'hm-1', value: '50K – 70K+', label: 'Monthly Unique Users' },
       { id: 'hm-2', value: '150K – 300K+', label: 'Monthly Page Views' },
