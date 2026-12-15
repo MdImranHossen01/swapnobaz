@@ -127,7 +127,7 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
   },
   hostingSection: {
     badgeText: 'Managed Cloud Hosting',
-    title: 'Jia Pixel Managed Cloud Hosting',
+    title: 'Managed Cloud Hosting',
     subtitle:
       'High-speed, auto-scaling serverless cloud hosting with Global Edge CDN — built for 99.99% uptime during peak campaigns.',
     planName: 'Managed Cloud Hosting (Annual Plan)',
