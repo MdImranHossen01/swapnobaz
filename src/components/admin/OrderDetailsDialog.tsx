@@ -306,14 +306,14 @@ export default function OrderDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center justify-between pr-6">
-            <DialogTitle className="text-xl font-bold">
+      <DialogContent className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:max-w-[700px] max-h-[90vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6">
+        <DialogHeader className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+            <DialogTitle className="text-lg sm:text-xl font-bold">
               {isEditing ? 'Edit Order Details' : 'Order Details'}
             </DialogTitle>
             {order && (
-               <div className="flex items-center gap-2">
+               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <button 
                     onClick={() => setIsEditing(!isEditing)}
                     className="p-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors flex items-center gap-1 px-2.5 py-1"
