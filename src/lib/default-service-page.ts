@@ -111,6 +111,7 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
           'All Features Included in 2nd Package (B2B & B2C)',
           '1 Year Free .com Domain & 1 Year Cloud Hosting',
           'Up to 100 Reseller / Vendor Accounts Included',
+          '10 Custom Branded Business Email Addresses',
           'Dedicated WhatsApp Order Manager Browser Extension',
           'Automated Order & Reseller Confirmation Emails',
           'Instant Telegram Bot Order & Registration Alerts',
