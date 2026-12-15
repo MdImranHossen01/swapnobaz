@@ -74,6 +74,7 @@ export const CACHE_TAGS = {
   settings: 'settings',
   coupons: 'coupons',
   resellerProgram: 'reseller-program',
+  servicePage: 'service-page',
 };
 
 // --- PRODUCTS ---
@@ -497,6 +498,64 @@ export const getCachedResellerProgram = () => {
     },
     ['reseller-program-data'],
     { revalidate: 31536000, tags: [CACHE_TAGS.resellerProgram] }
+  )();
+};
+
+// --- SERVICE PAGE (SSG / ISR) ---
+
+export const getCachedServicePage = () => {
+  return unstable_cache(
+    async () => {
+      await connectToDatabase();
+      const ServicePage = (await import('@/models/ServicePage')).default;
+      const { DEFAULT_SERVICE_PAGE_DATA } = await import('@/lib/default-service-page');
+      const doc = await ServicePage.findOne().sort({ updatedAt: -1 }).lean();
+
+      if (!doc) {
+        return serialize(DEFAULT_SERVICE_PAGE_DATA);
+      }
+
+      const mergedData = {
+        hero: { ...DEFAULT_SERVICE_PAGE_DATA.hero, ...(doc.hero || {}) },
+        coreServices: {
+          ...DEFAULT_SERVICE_PAGE_DATA.coreServices,
+          ...(doc.coreServices || {}),
+          items: doc.coreServices?.items?.length
+            ? doc.coreServices.items
+            : DEFAULT_SERVICE_PAGE_DATA.coreServices.items,
+        },
+        packagesSection: {
+          ...DEFAULT_SERVICE_PAGE_DATA.packagesSection,
+          ...(doc.packagesSection || {}),
+          items: doc.packagesSection?.items?.length
+            ? doc.packagesSection.items
+            : DEFAULT_SERVICE_PAGE_DATA.packagesSection.items,
+        },
+        hostingSection: {
+          ...DEFAULT_SERVICE_PAGE_DATA.hostingSection,
+          ...(doc.hostingSection || {}),
+          capacityMetrics: doc.hostingSection?.capacityMetrics?.length
+            ? doc.hostingSection.capacityMetrics
+            : DEFAULT_SERVICE_PAGE_DATA.hostingSection.capacityMetrics,
+          features: doc.hostingSection?.features?.length
+            ? doc.hostingSection.features
+            : DEFAULT_SERVICE_PAGE_DATA.hostingSection.features,
+        },
+        domainsSection: {
+          ...DEFAULT_SERVICE_PAGE_DATA.domainsSection,
+          ...(doc.domainsSection || {}),
+          items: doc.domainsSection?.items?.length
+            ? doc.domainsSection.items
+            : DEFAULT_SERVICE_PAGE_DATA.domainsSection.items,
+        },
+        whyNextjs: doc.whyNextjs?.length ? doc.whyNextjs : DEFAULT_SERVICE_PAGE_DATA.whyNextjs,
+        ctaSection: { ...DEFAULT_SERVICE_PAGE_DATA.ctaSection, ...(doc.ctaSection || {}) },
+      };
+
+      return serialize(mergedData);
+    },
+    ['service-page-data'],
+    { revalidate: 31536000, tags: [CACHE_TAGS.servicePage] }
   )();
 };
 

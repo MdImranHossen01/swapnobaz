@@ -30,6 +30,8 @@ export const AVAILABLE_ICONS = [
   'Clock',
   'Laptop',
   'Code2',
+  'Globe',
+  'Palette',
   'HelpCircle',
   'Gem',
   'Flame',
