@@ -77,12 +77,12 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
       {
         id: 'pkg-2',
         name: 'B2B & B2C Multi-Vendor',
-        badge: 'Most Popular',
+        badge: 'Multi-Vendor',
         price: '৳16,999',
         period: 'One-Time Setup',
         description:
           'Multi-tenant dropshipping & reseller ecosystem with up to 20 reseller storefronts.',
-        popular: true,
+        popular: false,
         features: [
           'All Features Included in Starter E-Commerce',
           '1 Year Free .com Domain & 1 Year Cloud Hosting',
@@ -101,12 +101,12 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
       {
         id: 'pkg-3',
         name: 'Enterprise Multi-Tenant',
-        badge: 'Scale & Automation',
+        badge: 'Most Popular',
         price: '৳29,999',
         period: 'One-Time Setup',
         description:
           'High-scale B2B & B2C dropshipping platform with 100 reseller accounts and full automation.',
-        popular: false,
+        popular: true,
         features: [
           'All Features Included in 2nd Package (B2B & B2C)',
           '1 Year Free .com Domain & 1 Year Cloud Hosting',
@@ -134,7 +134,7 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
     price: '৳6,500',
     cycle: '/ year',
     usageCreditNote:
-      'Includes $4.00 USD/month cloud usage credit ($48/year). Traffic above $4/month is billed transparently at actual on-demand cloud rates with 0% markup. Note: Future renewal cost may vary depending on USD exchange rate fluctuations.',
+      'Includes $4.00 USD/month cloud usage credit ($48/year). Traffic above $4/month is billed transparently at actual on-demand cloud rates with 0% markup.',
     capacityMetrics: [
       { id: 'hm-1', value: '50K – 70K+', label: 'Monthly Unique Users' },
       { id: 'hm-2', value: '150K – 300K+', label: 'Monthly Page Views' },

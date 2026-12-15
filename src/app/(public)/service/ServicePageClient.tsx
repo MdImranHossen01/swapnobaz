@@ -467,6 +467,10 @@ export default function ServicePageClient({ initialData }: ServicePageClientProp
             ))}
           </div>
         </div>
+
+        <p className="mt-5 text-center text-xs sm:text-sm font-semibold text-primary">
+          Note: Future renewal cost may vary depending on USD exchange rate fluctuations.
+        </p>
       </section>
 
       {/* Domain Registration Section */}
