@@ -140,6 +140,7 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
       { id: 'hm-4', value: '1,000+', label: 'Concurrent Online Users' },
     ],
     features: [
+      'No Fixed RAM or Storage Limits — Use & Scale Freely as Needed',
       'Global Serverless Cloud + Edge CDN (85%–95% Cache Hit)',
       '99.99% Uptime & Zero-Downtime Auto-Scaling',
       'Automatic Free SSL, DDoS Protection & WAF Security',
