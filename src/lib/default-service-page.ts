@@ -68,6 +68,7 @@ export const DEFAULT_SERVICE_PAGE_DATA: IServicePageData = {
           'POS Counter Billing, 80mm Thermal Receipt & Barcodes',
           'Double-Entry Accounting & 8 Business Reports',
           'Web Push Notifications, PWA App & AI Chatbot',
+          'Live Cloud Hosting Usage Monitor in Dashboard',
           'Unlimited Products, Orders & Fraud Success Rate (%)',
         ],
         cta: 'Get Starter Plan',
