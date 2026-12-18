@@ -7,6 +7,8 @@
  * - process.env.CLOUDFLARE_API_TOKEN
  */
 
+import { revalidatePath } from 'next/cache';
+
 interface CloudflarePurgeOptions {
   zoneId?: string;
   apiToken?: string;
@@ -235,6 +237,9 @@ export async function purgeProductCache(params: {
     }
 
     await purgePathsForOrigins(Array.from(origins), paths);
+    try {
+      revalidatePath('/store/[subdomain]', 'layout');
+    } catch {}
   } catch (err) {
     console.error('[Cloudflare Purge] purgeProductCache error:', err);
   }
@@ -244,6 +249,11 @@ export async function purgeResellerStoreCache(
   reseller?: { subdomain?: string; customDomain?: string } | null,
   extraPaths: string[] = []
 ): Promise<void> {
+  if (reseller?.subdomain) {
+    try {
+      revalidatePath(`/store/${reseller.subdomain}`, 'layout');
+    } catch {}
+  }
   const origins = getResellerOrigins(reseller);
   if (origins.length === 0) return;
   const shopPages = Array.from({ length: 30 }, (_, i) => `/shop?page=${i + 1}`);
@@ -260,6 +270,11 @@ export async function purgeBlogCache(slug?: string): Promise<void> {
 }
 
 export async function purgeHomeCache(reseller?: { subdomain?: string; customDomain?: string } | null): Promise<void> {
+  if (reseller?.subdomain) {
+    try {
+      revalidatePath(`/store/${reseller.subdomain}`, 'page');
+    } catch {}
+  }
   const origins = reseller ? getResellerOrigins(reseller) : getMotherOrigins();
   await purgePathsForOrigins(origins, ['/']);
 }
@@ -269,6 +284,11 @@ export async function purgeLandingPageCache(
   reseller?: { subdomain?: string; customDomain?: string } | null
 ): Promise<void> {
   if (!slug) return;
+  if (reseller?.subdomain) {
+    try {
+      revalidatePath(`/store/${reseller.subdomain}/lp/${slug}`, 'page');
+    } catch {}
+  }
   const origins = reseller ? getResellerOrigins(reseller) : getMotherOrigins();
   await purgePathsForOrigins(origins, [`/lp/${slug}`]);
 }
