@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -56,7 +57,13 @@ function ToggleRow({
 }
 
 export function UnifiedMessagingConfigCard({ settings, setSettings }: Props) {
+  const { data: session } = useSession();
   const [copied, setCopied] = useState(false);
+
+  if ((session?.user as any)?.role !== 'super_admin') {
+    return null;
+  }
+
   const mc = settings?.messagingConfig || {};
 
   const updateMc = (patch: Record<string, any>) => {

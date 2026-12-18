@@ -87,13 +87,29 @@ export async function GET() {
     const maskedSettings = settings.toObject({ getters: true });
 
     const session = await auth();
-    const isAdmin = ['admin', 'super_admin'].includes((session?.user as any)?.role);
+    const role = (session?.user as any)?.role;
+    const isAdmin = ['admin', 'super_admin'].includes(role);
+    const isSuperAdmin = role === 'super_admin';
 
     if (!isAdmin) {
       return NextResponse.json(sanitizePublicSettings(rawSettings));
     }
 
-    return NextResponse.json(getMaskedSettings(rawSettings, maskedSettings));
+    const adminSettings = getMaskedSettings(rawSettings, maskedSettings);
+    if (!isSuperAdmin && adminSettings.messagingConfig) {
+      // Standard admins only need the feature-flag booleans (for sidebar/inbox), never credentials or config IDs
+      adminSettings.messagingConfig = {
+        enabled: Boolean(adminSettings.messagingConfig.enabled),
+        websiteLiveChat: Boolean(adminSettings.messagingConfig.websiteLiveChat),
+        messenger: Boolean(adminSettings.messagingConfig.messenger),
+        instagram: Boolean(adminSettings.messagingConfig.instagram),
+        whatsapp: Boolean(adminSettings.messagingConfig.whatsapp),
+        aiAutoReply: Boolean(adminSettings.messagingConfig.aiAutoReply),
+        fbCommentAutoReply: Boolean(adminSettings.messagingConfig.fbCommentAutoReply),
+      };
+    }
+
+    return NextResponse.json(adminSettings);
   } catch (error) {
     console.error('Error fetching settings:', error);
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
