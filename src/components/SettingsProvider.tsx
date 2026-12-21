@@ -23,6 +23,7 @@ interface SettingsContextType {
     theme?: string;
     logoFont?: string;
     bodyFont?: string;
+    splashScreen?: string;
   };
   aiConfig?: {
     geminiApiKey?: string;
