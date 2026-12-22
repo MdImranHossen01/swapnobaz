@@ -9,8 +9,7 @@ import {
   MapPin,
   Phone,
   Mail,
-  Download,
-  Zap
+  Download
 } from 'lucide-react';
 import { Logo } from '@/components/ui/logo';
 
@@ -147,27 +146,16 @@ export default function FooterV1() {
               {settings?.siteDescription || 'Your premier destination for premium fashion, quality lifestyle products, and authentic shopping delivered right to your doorstep.'}
             </p>
 
-            {/* PWA Download App & Become a Reseller Buttons */}
-            {!isResellerStore && (
-              <div className="mt-2 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                {!isStandalone && (
-                  <Button
-                    onClick={handleInstallClick}
-                    variant="outline"
-                    className="rounded-full border-border text-foreground hover:bg-primary hover:text-primary-foreground font-black text-[10px] tracking-widest gap-2 h-9 px-4 uppercase transition-all duration-300"
-                  >
-                    <Download className="h-3.5 w-3.5 animate-bounce" />
-                    Download App
-                  </Button>
-                )}
-                <Link
-                  href="/reseller-program"
-                  className="inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-black text-[10px] tracking-widest gap-1.5 h-9 px-4 uppercase transition-all duration-300 shadow-sm"
-                >
-                  <Zap className="h-3.5 w-3.5 fill-current" />
-                  Become a Reseller
-                </Link>
-              </div>
+            {/* PWA Download App Button */}
+            {!isStandalone && !isResellerStore && (
+              <Button
+                onClick={handleInstallClick}
+                variant="outline"
+                className="mt-2 rounded-full border-border text-foreground hover:bg-primary hover:text-primary-foreground font-black text-[10px] tracking-widest gap-2 h-9 px-4 uppercase transition-all duration-300"
+              >
+                <Download className="h-3.5 w-3.5 animate-bounce" />
+                Download App
+              </Button>
             )}
           </div>
 
