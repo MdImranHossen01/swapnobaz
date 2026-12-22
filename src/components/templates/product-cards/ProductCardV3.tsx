@@ -18,6 +18,7 @@ import Swal from 'sweetalert2';
 import { validateAndAddToCart } from '@/lib/cart-seller';
 import { QuickViewModal } from './QuickViewModal';
 import { ProductActionMenu } from './ProductActionMenu';
+import ShareDialog from '@/components/storefront/ShareDialog';
 import {
   Tooltip,
   TooltipContent,
@@ -80,6 +81,7 @@ export default function ProductCardV3({ product: initialProduct, isFlashSale }: 
   };
 
   const [showQuickViewModal, setShowQuickViewModal] = useState(false);
+  const [showShareDialog, setShowShareDialog] = useState(false);
 
   const discount = hasDiscount && product.salePrice
     ? Math.round(((product.price - product.salePrice) / product.price) * 100)
@@ -245,20 +247,10 @@ export default function ProductCardV3({ product: initialProduct, isFlashSale }: 
                 <button
                   type="button"
                   className="flex-1 px-3 hover:text-primary transition-colors cursor-pointer"
-                  onClick={async (e) => {
+                  onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    const url = typeof window !== 'undefined' ? `${window.location.origin}/product/${product.slug}` : '';
-                    try {
-                      if (navigator.share) {
-                        await navigator.share({ title: product.name, url });
-                      } else if (navigator.clipboard && url) {
-                        await navigator.clipboard.writeText(url);
-                        toast.success('Product link copied!');
-                      }
-                    } catch {
-                      // Ignore cancelled share
-                    }
+                    setShowShareDialog(true);
                   }}
                 >
                   <Share2 className="h-5 w-5" />
@@ -340,6 +332,13 @@ export default function ProductCardV3({ product: initialProduct, isFlashSale }: 
         product={initialProduct}
         isOpen={showQuickViewModal}
         onClose={() => setShowQuickViewModal(false)}
+      />
+
+      <ShareDialog
+        isOpen={showShareDialog}
+        onOpenChange={setShowShareDialog}
+        title={product.name}
+        url={`/product/${product.slug}`}
       />
     </div>
   );
