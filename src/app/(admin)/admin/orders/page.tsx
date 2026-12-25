@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -128,14 +128,15 @@ function OrdersContent() {
   const isRedxConfigured = Boolean(settings?.courierConfig?.redx?.apiKey);
   const [isSyncingCouriers, setIsSyncingCouriers] = useState(false);
  
-  // Debounce search term
+  // Debounce search term (skip initial mount / no-op to prevent extra API call & resetting ?page=N)
   useEffect(() => {
+    if (searchTerm === debouncedSearchTerm) return;
     const handler = setTimeout(() => {
       setDebouncedSearchTerm(searchTerm);
       setCurrentPage(1);
     }, 500);
     return () => clearTimeout(handler);
-  }, [searchTerm]);
+  }, [searchTerm, debouncedSearchTerm]);
  
   // Sync state to URL search parameters when filters change
   useEffect(() => {
@@ -198,7 +199,12 @@ function OrdersContent() {
     await printStickerInvoice(toPrint, settings);
   };
 
+  const fetchAbortRef = useRef<AbortController | null>(null);
+
   const fetchOrders = async (pageVal = currentPage) => {
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
     setLoading(true);
     try {
       const queryParams = new URLSearchParams({
@@ -214,7 +220,7 @@ function OrdersContent() {
       if (commissionFilter !== 'All') {
         queryParams.set('commissionStatus', commissionFilter);
       }
-      const res = await fetch(`/api/orders?${queryParams.toString()}`);
+      const res = await fetch(`/api/orders?${queryParams.toString()}`, { signal: controller.signal });
       if (!res.ok) {
         throw new Error(`Failed to load orders: ${res.status} ${res.statusText}`);
       }
@@ -228,20 +234,26 @@ function OrdersContent() {
 
       // Also fetch settings once for the invoice generator
       if (!settings) {
-        const settingsRes = await fetch('/api/settings');
+        const settingsRes = await fetch('/api/settings', { signal: controller.signal });
         if (settingsRes.ok) {
           setSettings(await settingsRes.json());
         }
       }
     } catch (error: any) {
+      if (error?.name === 'AbortError') return;
       toast.error(error.message || 'Failed to load orders');
     } finally {
-      setLoading(false);
+      if (fetchAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     fetchOrders(currentPage);
+    return () => {
+      fetchAbortRef.current?.abort();
+    };
   }, [currentPage, debouncedSearchTerm, statusFilter, dateFilter.from, dateFilter.to, resellerFilter, commissionFilter]);
 
   // Fetch resellers for filter
@@ -1882,10 +1894,6 @@ function OrdersContent() {
               totalPages={totalPages}
               onPageChange={(page) => {
                 setCurrentPage(page);
-                fetchOrders(page);
-                const params = new URLSearchParams(searchParams.toString());
-                params.set('page', page.toString());
-                router.push(`?${params.toString()}`);
               }}
             />
           </div>
@@ -1897,6 +1905,7 @@ function OrdersContent() {
         open={isDetailsOpen}
         onOpenChange={setIsDetailsOpen}
         onUpdate={fetchOrders}
+        initialSettings={settings}
       />
       <ManualOrderDialog
         open={isManualOrderOpen}
