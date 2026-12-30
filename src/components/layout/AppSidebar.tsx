@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import { handleSignOut } from "@/lib/logout"
+import { isSidebarItemAllowed } from "@/lib/admin-permissions"
 import {
   ChevronRight,
   LayoutDashboard,
@@ -516,39 +517,19 @@ function NavMain({
   pathname,
   searchParams,
   role,
+  adminPermissions,
   showUnifiedInbox,
 }: {
   items: typeof data.navMain;
   pathname: string;
   searchParams: ReturnType<typeof useSearchParams> | null;
   role?: string;
+  adminPermissions?: string[];
   showUnifiedInbox?: boolean;
 }) {
   const { setOpenMobile, isMobile } = useSidebar()
 
   const isLimitedStaff = role === 'manager' || role === 'moderator';
-  const allowedPrefixes = [
-    "/admin/dashboard",
-    "/admin/products",
-    "/admin/categories",
-    "/admin/brands",
-    "/admin/upcoming-expiry",
-    "/admin/low-stock",
-    "/admin/orders",
-    "/admin/offers",
-    "/admin/coupons",
-    "/admin/chalans",
-    "/admin/bills",
-    "/admin/abandoned-carts",
-    "/admin/cms",
-    "/admin/landing-pages",
-    "/admin/catalog",
-    "/admin/blogs",
-    "/admin/subscribers",
-    "/admin/fraud-checker",
-    "/admin/marketing",
-    "/admin/inbox"
-  ];
 
   const filteredItems = items.map(item => ({
     ...item,
@@ -556,7 +537,7 @@ function NavMain({
       if (subItem.superOnly && role !== 'super_admin' && role !== 'admin') return false;
       if (subItem.requiresUnifiedInbox && !showUnifiedInbox) return false;
       if (isLimitedStaff) {
-        return allowedPrefixes.some(prefix => subItem.url === prefix || subItem.url.startsWith(prefix + "/") || subItem.url.startsWith(prefix + "?"));
+        return isSidebarItemAllowed(subItem.url, role, adminPermissions);
       }
       return true;
     })
@@ -589,15 +570,17 @@ function NavMainWithSearchParams({
   items,
   pathname,
   role,
+  adminPermissions,
   showUnifiedInbox,
 }: {
   items: typeof data.navMain;
   pathname: string;
   role?: string;
+  adminPermissions?: string[];
   showUnifiedInbox?: boolean;
 }) {
   const searchParams = useSearchParams();
-  return <NavMain items={items} pathname={pathname} searchParams={searchParams} role={role} showUnifiedInbox={showUnifiedInbox} />;
+  return <NavMain items={items} pathname={pathname} searchParams={searchParams} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} />;
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -607,6 +590,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const settings = useSettings()
   const { brandName } = settings
   const role = (session?.user as any)?.role
+  const adminPermissions = (session?.user as any)?.adminPermissions as string[] | undefined
   const user = session?.user
   const [showUnifiedInbox, setShowUnifiedInbox] = React.useState<boolean>(
     Boolean(settings?.messagingConfig?.enabled)
@@ -664,8 +648,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent className="gap-0 bg-[#0a152e] scrollbar-thin scrollbar-thumb-slate-800">
-        <React.Suspense fallback={<NavMain items={data.navMain} pathname={pathname} searchParams={null} role={role} showUnifiedInbox={showUnifiedInbox} />}>
-          <NavMainWithSearchParams items={data.navMain} pathname={pathname} role={role} showUnifiedInbox={showUnifiedInbox} />
+        <React.Suspense fallback={<NavMain items={data.navMain} pathname={pathname} searchParams={null} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} />}>
+          <NavMainWithSearchParams items={data.navMain} pathname={pathname} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} />
         </React.Suspense>
       </SidebarContent>
 

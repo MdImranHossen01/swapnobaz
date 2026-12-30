@@ -3,13 +3,22 @@ import { auth } from '@/auth';
 import connectToDatabase from '@/lib/db';
 import User from '@/models/User';
 import Order from '@/models/Order'; // Import to ensure model is registered
+import { hasAdminApiAccess, sanitizeAdminPermissions } from '@/lib/admin-permissions';
 
 export async function GET(req: NextRequest) {
   try {
     const session = await auth();
-    const userRole = (session?.user as any)?.role;
-    
-    if (!session || (userRole !== 'admin' && userRole !== 'super_admin')) {
+
+    if (
+      !hasAdminApiAccess(session, [
+        '/admin/users',
+        '/admin/users?role=user',
+        '/admin/users?role=reseller',
+        '/admin/users?role=admin',
+        '/admin/users?role=manager',
+        '/admin/users?role=moderator',
+      ])
+    ) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -134,6 +143,7 @@ export async function GET(req: NextRequest) {
           name: 1,
           email: 1,
           role: 1,
+          adminPermissions: 1,
           image: 1,
           createdAt: 1,
           phone: 1,
@@ -182,7 +192,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { email, emailOrPhone, name, password, image, role } = await req.json();
+    const { email, emailOrPhone, name, password, image, role, adminPermissions } = await req.json();
     const identifier = (emailOrPhone || email || '').trim();
 
     if (!identifier) {
@@ -191,6 +201,16 @@ export async function POST(req: NextRequest) {
 
     const allowedRoles = ['admin', 'manager', 'moderator', 'user'];
     const targetRole = allowedRoles.includes(role) ? role : 'admin';
+    const isStaffRole = targetRole === 'manager' || targetRole === 'moderator';
+    const sanitizedPermissions = isStaffRole && Array.isArray(adminPermissions)
+      ? sanitizeAdminPermissions(adminPermissions)
+      : undefined;
+    if (isStaffRole && Array.isArray(adminPermissions) && sanitizedPermissions && sanitizedPermissions.length === 0) {
+      return NextResponse.json(
+        { message: 'Please select at least one menu permission for Manager/Moderator' },
+        { status: 400 }
+      );
+    }
     const roleLabels: Record<string, string> = {
       admin: 'Admin',
       manager: 'Manager',
@@ -217,6 +237,13 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ message: 'Cannot modify super_admin user role' }, { status: 403 });
         }
         user.role = targetRole;
+        if (isStaffRole) {
+          if (sanitizedPermissions !== undefined) {
+            user.adminPermissions = sanitizedPermissions;
+          }
+        } else {
+          user.adminPermissions = undefined;
+        }
         if (name) user.name = name;
         if (image) user.image = image;
         if (password && password.length >= 6) user.password = password; // pre-save hook hashes password
@@ -226,6 +253,7 @@ export async function POST(req: NextRequest) {
           name: name || normalizedEmail.split('@')[0],
           email: normalizedEmail,
           role: targetRole,
+          ...(isStaffRole && sanitizedPermissions !== undefined ? { adminPermissions: sanitizedPermissions } : {}),
           image: image || undefined,
           ...(password && password.length >= 6 ? { password } : {})
         });
@@ -251,6 +279,13 @@ export async function POST(req: NextRequest) {
         }
         user.role = targetRole;
         user.phone = normalizedPhone;
+        if (isStaffRole) {
+          if (sanitizedPermissions !== undefined) {
+            user.adminPermissions = sanitizedPermissions;
+          }
+        } else {
+          user.adminPermissions = undefined;
+        }
         if (name) user.name = name;
         if (image) user.image = image;
         if (password && password.length >= 6) user.password = password;
@@ -261,6 +296,7 @@ export async function POST(req: NextRequest) {
           email: `${normalizedPhone}@${process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'guest.com'}`,
           phone: normalizedPhone,
           role: targetRole,
+          ...(isStaffRole && sanitizedPermissions !== undefined ? { adminPermissions: sanitizedPermissions } : {}),
           image: image || undefined,
           ...(password && password.length >= 6 ? { password } : {})
         });
@@ -274,7 +310,8 @@ export async function POST(req: NextRequest) {
         name: user.name,
         email: user.email,
         phone: user.phone,
-        role: user.role
+        role: user.role,
+        adminPermissions: user.adminPermissions,
       }
     });
   } catch (error) {
@@ -293,7 +330,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { userId, role } = await req.json();
+    const { userId, role, adminPermissions } = await req.json();
 
     if (!userId || !['user', 'admin', 'manager', 'moderator'].includes(role)) {
       return NextResponse.json({ message: 'Invalid data' }, { status: 400 });
@@ -314,6 +351,13 @@ export async function PATCH(req: NextRequest) {
     }
 
     userToUpdate.role = role;
+    if (role === 'manager' || role === 'moderator') {
+      if (Array.isArray(adminPermissions)) {
+        userToUpdate.adminPermissions = sanitizeAdminPermissions(adminPermissions);
+      }
+    } else {
+      userToUpdate.adminPermissions = undefined;
+    }
     await userToUpdate.save();
 
     return NextResponse.json({ message: `User role updated to ${role} successfully` });
