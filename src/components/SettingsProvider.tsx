@@ -29,6 +29,10 @@ interface SettingsContextType {
     geminiApiKey?: string;
     openRouterApiKey?: string;
   };
+  vercelUsageConfig?: {
+    showToAdmin?: boolean;
+    monthlyLimitUsd?: number;
+  };
   footerNavigation?: {
     label: string;
     href: string;

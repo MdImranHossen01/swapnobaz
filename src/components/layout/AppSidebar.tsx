@@ -363,6 +363,11 @@ const data = {
           icon: Mail,
         },
         {
+          title: "Cloud Usage",
+          url: "/admin/cloud-usage",
+          requiresCloudUsage: true,
+        },
+        {
           title: "Infrastructure & Marketing",
           url: "/admin/system-design",
           superOnly: true
@@ -519,6 +524,7 @@ function NavMain({
   role,
   adminPermissions,
   showUnifiedInbox,
+  showCloudUsage,
 }: {
   items: typeof data.navMain;
   pathname: string;
@@ -526,6 +532,7 @@ function NavMain({
   role?: string;
   adminPermissions?: string[];
   showUnifiedInbox?: boolean;
+  showCloudUsage?: boolean;
 }) {
   const { setOpenMobile, isMobile } = useSidebar()
 
@@ -536,6 +543,7 @@ function NavMain({
     items: item.items.filter((subItem: any) => {
       if (subItem.superOnly && role !== 'super_admin' && role !== 'admin') return false;
       if (subItem.requiresUnifiedInbox && !showUnifiedInbox) return false;
+      if (subItem.requiresCloudUsage && !showCloudUsage) return false;
       if (isLimitedStaff) {
         return isSidebarItemAllowed(subItem.url, role, adminPermissions);
       }
@@ -572,15 +580,17 @@ function NavMainWithSearchParams({
   role,
   adminPermissions,
   showUnifiedInbox,
+  showCloudUsage,
 }: {
   items: typeof data.navMain;
   pathname: string;
   role?: string;
   adminPermissions?: string[];
   showUnifiedInbox?: boolean;
+  showCloudUsage?: boolean;
 }) {
   const searchParams = useSearchParams();
-  return <NavMain items={items} pathname={pathname} searchParams={searchParams} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} />;
+  return <NavMain items={items} pathname={pathname} searchParams={searchParams} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} showCloudUsage={showCloudUsage} />;
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -592,13 +602,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const role = (session?.user as any)?.role
   const adminPermissions = (session?.user as any)?.adminPermissions as string[] | undefined
   const user = session?.user
+  const [showCloudUsage, setShowCloudUsage] = React.useState<boolean>(
+    Boolean(settings?.vercelUsageConfig?.showToAdmin)
+  )
   const [showUnifiedInbox, setShowUnifiedInbox] = React.useState<boolean>(
     Boolean(settings?.messagingConfig?.enabled)
   )
 
   React.useEffect(() => {
+    setShowCloudUsage(Boolean(settings?.vercelUsageConfig?.showToAdmin))
     setShowUnifiedInbox(Boolean(settings?.messagingConfig?.enabled))
-  }, [settings?.messagingConfig?.enabled])
+  }, [settings?.vercelUsageConfig?.showToAdmin, settings?.messagingConfig?.enabled])
 
   React.useEffect(() => {
     const syncInboxVisibility = async () => {
@@ -606,6 +620,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         const res = await fetch('/api/settings', { cache: 'no-store' })
         if (res.ok) {
           const d = await res.json()
+          setShowCloudUsage(Boolean(d?.vercelUsageConfig?.showToAdmin))
           setShowUnifiedInbox(Boolean(d?.messagingConfig?.enabled))
         }
       } catch {}
@@ -648,8 +663,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent className="gap-0 bg-[#0a152e] scrollbar-thin scrollbar-thumb-slate-800">
-        <React.Suspense fallback={<NavMain items={data.navMain} pathname={pathname} searchParams={null} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} />}>
-          <NavMainWithSearchParams items={data.navMain} pathname={pathname} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} />
+        <React.Suspense fallback={<NavMain items={data.navMain} pathname={pathname} searchParams={null} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} showCloudUsage={showCloudUsage} />}>
+          <NavMainWithSearchParams items={data.navMain} pathname={pathname} role={role} adminPermissions={adminPermissions} showUnifiedInbox={showUnifiedInbox} showCloudUsage={showCloudUsage} />
         </React.Suspense>
       </SidebarContent>
 
