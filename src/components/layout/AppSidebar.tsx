@@ -541,7 +541,7 @@ function NavMain({
   const filteredItems = items.map(item => ({
     ...item,
     items: item.items.filter((subItem: any) => {
-      if (subItem.superOnly && role !== 'super_admin' && role !== 'admin') return false;
+      if (subItem.superOnly && role !== 'super_admin') return false;
       if (subItem.requiresUnifiedInbox && !showUnifiedInbox) return false;
       if (subItem.requiresCloudUsage && !showCloudUsage) return false;
       if (isLimitedStaff) {
