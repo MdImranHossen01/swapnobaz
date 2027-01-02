@@ -25,6 +25,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { UnifiedMessagingConfigCard } from '@/components/admin/UnifiedMessagingConfigCard';
+import { AiUsageCard } from '@/components/admin/AiUsageCard';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -490,6 +491,9 @@ export default function SuperConfigPage() {
                </div>
            </CardContent>
         </Card>
+
+        {/* Live AI Usage & Credit Limits (Super Admin Only) */}
+        <AiUsageCard className="lg:col-span-3" />
 
 
 
