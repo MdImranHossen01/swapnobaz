@@ -34,7 +34,7 @@ export function ScrollToTop() {
     });
   };
 
-  const isAiBotActive = Boolean(geminiApiKey?.trim() || openRouterApiKey?.trim());
+  const isAiBotActive = Boolean(settings?.aiConfig?.enabled === true);
 
   return (
     <div className="fixed bottom-24 right-3 z-50 md:bottom-6 md:right-4 flex flex-col gap-1 items-center">

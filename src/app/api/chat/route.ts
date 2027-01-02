@@ -15,6 +15,9 @@ export async function POST(req: NextRequest) {
     // Fetch global AI configuration
     const settings = await getCachedSettings();
     const aiConfig = settings?.aiConfig || {};
+    if (aiConfig.enabled !== true) {
+      return NextResponse.json({ error: 'AI Chatbot is currently turned off.' }, { status: 403 });
+    }
     
     const apiKey = aiConfig.geminiApiKey || process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     const openRouterApiKey = (aiConfig as any).openRouterApiKey || process.env.OPENROUTER_API_KEY || '';

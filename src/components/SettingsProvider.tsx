@@ -26,6 +26,7 @@ interface SettingsContextType {
     splashScreen?: string;
   };
   aiConfig?: {
+    enabled?: boolean;
     geminiApiKey?: string;
     openRouterApiKey?: string;
   };
